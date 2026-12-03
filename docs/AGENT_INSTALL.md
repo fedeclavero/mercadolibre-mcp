@@ -101,7 +101,7 @@ El instalador conserva tus otros servidores, migra automáticamente entradas vie
 
 ## 6. Verificá y avisale al usuario qué hacer ahora
 
-1. En el JSON de `install`, verificá `ok: true` y `launch_check.ok: true` (`48` herramientas).
+1. En el JSON de `install`, verificá `ok: true` y `launch_check.ok: true` (`49` herramientas).
 2. Ejecutá `ML doctor --json` y resolvé vos mismo cada `next_step` si algo falla.
 3. Avisale al usuario en lenguaje claro que **cierre por completo y vuelva a abrir** su app de IA (Claude Code, la app de ChatGPT con Codex o Antigravity; en Antigravity también puede tocar *Settings → Installed MCP Servers → Refresh*) para que aparezcan las herramientas.
 4. En la nueva sesión llamá `meli_start_here` y `meli_status` para confirmar la cuenta real. Si la sesión actual necesita reiniciarse para cargar las herramientas, indicá claramente que la instalación y verificación técnica quedaron listas y que solo falta reiniciar para probarlo desde el chat.

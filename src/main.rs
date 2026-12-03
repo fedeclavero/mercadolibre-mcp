@@ -1,5 +1,6 @@
 mod auth;
 mod business;
+mod catalog_audit;
 mod client;
 mod doctor;
 mod guidance;
@@ -41,6 +42,8 @@ enum Command {
     Serve(ServeArgs),
     /// Consulta la cuenta conectada.
     Check,
+    /// Recorre el catálogo y devuelve un resumen de las publicaciones que coinciden.
+    CatalogAudit(CatalogAuditArgs),
     /// Diagnostica la instalación y muestra el próximo paso.
     Doctor(doctor::DoctorArgs),
     /// Registra el servidor en tus clientes MCP.
@@ -49,6 +52,15 @@ enum Command {
     Devcenter(onboarding::DevcenterArgs),
     /// Muestra o rota el token del transporte HTTP.
     HttpToken(http::TokenArgs),
+}
+
+#[derive(Args)]
+struct CatalogAuditArgs {
+    #[command(flatten)]
+    options: catalog_audit::AuditOptions,
+    /// Devuelve JSON compacto para agentes y scripts.
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Clone, ValueEnum)]
@@ -74,6 +86,7 @@ impl Command {
         match self {
             Self::Setup(args) => args.json,
             Self::Authorize(args) => args.json,
+            Self::CatalogAudit(args) => args.json,
             Self::Doctor(args) => args.json,
             Self::Install(args) => args.json,
             Self::Devcenter(args) => args.json,
@@ -99,6 +112,17 @@ impl Command {
                     .map(Value::to_string)
                     .unwrap_or_else(|| "(desconocido)".into());
                 println!("Conectado: usuario {nickname}, ID {id}.");
+            }
+            Self::CatalogAudit(args) => {
+                let result = catalog_audit::audit(&client::Api::new(), args.options, true).await?;
+                if args.json {
+                    println!("{result}");
+                } else {
+                    println!("{}", serde_json::to_string_pretty(&result)?);
+                }
+                if result["complete"] != true {
+                    return Ok(ExitCode::FAILURE);
+                }
             }
             Self::Doctor(args) => return args.run().await,
             Self::Install(args) => return args.run().await,

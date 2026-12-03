@@ -121,7 +121,7 @@ impl Server {
 fn json_content(value: Value) -> ContentBlock {
     let text = match value {
         Value::String(text) => text,
-        data => serde_json::to_string_pretty(&data).unwrap_or_else(|_| data.to_string()),
+        data => data.to_string(),
     };
     ContentBlock::text(text)
 }

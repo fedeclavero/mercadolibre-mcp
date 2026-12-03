@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+
+- Auditoría de catálogo en una llamada MCP o con `catalog-audit`. Filtra por estado, título y stock, informa consultas incompletas y exporta las coincidencias a CSV en la instalación local.
+- Paginación de hasta 100 IDs, consultas paralelas limitadas en lotes de 20 y selección de campos para la auditoría.
+- Corrección del código de estado de `/items/bulk` para listados, reglas activas y combos.
+- Las respuestas JSON no estructuradas del MCP usan formato compacto.
+
 ## 0.3.2
 
 - Soporte nativo para **Antigravity** (app de escritorio en `~/.gemini/antigravity/mcp_config.json` y CLI `agy` en `~/.gemini/config/mcp_config.json`) junto con **Claude Code** y **Codex** en Windows 11, macOS y Linux.

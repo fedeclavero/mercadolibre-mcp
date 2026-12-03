@@ -23,6 +23,9 @@ pub async fn call(api: &Api, name: &str, a: &Value, local_files: bool) -> Result
             guidance::find(text("query"), integer("max_results")?.clamp(1, 10) as usize)
         }
         "meli_get_recipe" => guidance::get_recipe(text("recipe_id")),
+        "meli_catalog_audit" => {
+            crate::catalog_audit::audit(api, serde_json::from_value(a.clone())?, local_files).await
+        }
         "meli_guia_indice" => Ok(guidance::guide_index()),
         "meli_guia_seccion" => guidance::guide_section(text("seccion")),
         "meli_status" => Ok(status(api).await),

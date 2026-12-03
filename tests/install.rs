@@ -44,7 +44,7 @@ fn installer_registers_the_native_binary_and_verifies_it_over_stdio() {
         initial["launch_check"]["tools"]
             .as_u64()
             .unwrap_or_default()
-            >= 48
+            >= 49
     );
     assert_eq!(initial["installed"][0]["status"], "created");
     assert_eq!(initial["installed"][0]["verified"], true);
@@ -184,6 +184,6 @@ fn installer_supports_claude_code_codex_and_antigravity() {
         json!(["serve"])
     );
     assert!(ag_cfg["mcpServers"]["mercadolibre"]["type"].is_null());
-    assert_eq!(report["launch_check"]["tools"], 48);
+    assert_eq!(report["launch_check"]["tools"], 49);
     assert!(report["installed"].as_array().map(Vec::len).unwrap_or(0) >= 3);
 }

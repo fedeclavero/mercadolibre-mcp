@@ -35,6 +35,6 @@ if (-not $codex.Contains('[mcp_servers.mercadolibre]') -or -not $codex.Contains(
 $antigravity = Get-Content -Encoding UTF8 -Raw (Join-Path $env:ANTIGRAVITY_CONFIG_DIR 'mcp_config.json') | ConvertFrom-Json
 if ($antigravity.mcpServers.mercadolibre.command -ne $installed -or $antigravity.mcpServers.mercadolibre.args[0] -ne 'serve') { throw 'Invalid Antigravity entry' }
 $report = & $installed install --client all --json | Out-String | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0 -or -not $report.ok -or $report.launch_check.tools -ne 48 -or $report.installed.Count -lt 3) {
+if ($LASTEXITCODE -ne 0 -or -not $report.ok -or $report.launch_check.tools -ne 49 -or $report.installed.Count -lt 3) {
     throw 'MCP startup, discovery, or client registration failed'
 }

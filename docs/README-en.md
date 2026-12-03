@@ -8,7 +8,9 @@ The server includes OAuth with automatic token refresh, local seller policies, q
 
 Download the native package from [GitHub Releases](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest) — no Python, Node.js, Git, Rust, or Visual C++ Redistributable required. On Windows 11, extract the ZIP and open `Instalar.cmd`. On Linux and macOS, run `mercadolibre-mcp onboard` from a stable location. Choose **Claude Code**, **Codex**, **Antigravity**, or **All**.
 
-Grant **all** Mercado Libre functional permissions and offline access (`offline_access`) during setup. The MCP exposes 48 tools, including an account check, a tool finder, recipes, and listing and kit operations.
+Grant **all** Mercado Libre functional permissions and offline access (`offline_access`) during setup. The MCP exposes 49 tools, including an account check, a tool finder, recipes, and listing and kit operations.
+
+Use `meli_catalog_audit` to scan all your listings and return counts and a small sample. Filter by status, title, or listing stock. Export all matches to a local CSV via MCP over stdio or with `mercadolibre-mcp catalog-audit --stock-below 3 --export-csv --json`.
 
 ## Upgrading without rotating credentials
 

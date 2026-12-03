@@ -23,12 +23,13 @@ Si vendés en Mercado Libre, podés pedirle a tu agente que revise tus publicaci
 - Consultar la cuenta, publicaciones, categorías, ficha técnica y productos de catálogo; crear y actualizar publicaciones y descripciones.
 - Revisar elegibilidad y comparar una publicación con un producto de catálogo antes de vincularlo.
 - Consultar User Products, stock por ubicación, calidad y objetivos de una publicación, pedidos y envíos.
+- Auditar todas las publicaciones con `meli_catalog_audit`. Devuelve conteos y una muestra con filtros por estado, título o stock. MCP por `stdio` y el comando nativo pueden guardar todas las coincidencias en CSV.
 - Guardar políticas del negocio y reglas por publicación en SQLite local, y reunir pregunta, publicación y políticas para preparar una respuesta.
 - Consultar preguntas sin responder y enviar una respuesta indicada por el usuario.
 - Consultar campañas y candidatos con paginación; analizar y aplicar una oferta del día (DOD) respetando el piso público y descuento máximo que configuró el propietario.
 - Consultar una guía operativa para abordar pedidos generales de optimización, ventas y objetivos, por secciones y con sus imágenes.
 - Armar combos/kits virtuales con sus publicaciones: `meli_combo_plan` planifica y `meli_upload_picture` acepta JPG/PNG por URL HTTPS o base64. Con `stdio` también admite archivos locales.
-- Una entrada pensada para IAs: `meli_start_here` (mapa), `meli_find_tool` (búsqueda en lenguaje natural), `meli_get_recipe` (recetas) y `meli_status` (diagnóstico), también como prompts y recursos MCP. El servidor ofrece 48 herramientas con esquemas de entrada y ejemplos.
+- Una entrada pensada para IAs: `meli_start_here` (mapa), `meli_find_tool` (búsqueda en lenguaje natural), `meli_get_recipe` (recetas) y `meli_status` (diagnóstico), también como prompts y recursos MCP. El servidor ofrece 49 herramientas con esquemas de entrada y ejemplos.
 - Consultar otros endpoints de la API oficial con una herramienta genérica de origen fijo.
 - Acceso completo de lectura y escritura con todos los permisos funcionales de Mercado Libre.
 
@@ -53,13 +54,23 @@ Tus credenciales (`config.json`), tu token (`token.json`) y tu base local (`busi
 ### Qué cambió (migración a Rust `0.3.x`)
 
 - **Binario nativo en Rust sin dependencias:** ya no necesita Python, `uv`, Git ni Visual C++ Redistributable en Windows 11, y arranca en milisegundos.
-- **Acceso completo siempre activo:** se eliminó el modo solo lectura; las 48 herramientas están listas con lectura y escritura completas desde el momento uno.
+- **Acceso completo siempre activo:** se eliminó el modo solo lectura; las herramientas quedan disponibles desde el momento uno.
 - **Clientes nativos:** instalador verificado para **Claude Code**, **Codex** y **Antigravity** (app de escritorio y CLI `agy`), migrando automáticamente entradas viejas de `uvx`/Python.
 - **Seguridad y estabilidad:** renovación de tokens serializada entre procesos, validación de imágenes y bloqueo de archivos locales en el transporte HTTP.
 
 ## Uso responsable
 
 Las escrituras se ejecutan en la cuenta real. Una promoción puede modificar el precio efectivo; una respuesta a una pregunta envía un mensaje al comprador. La validación DOD compara precio público y descuento máximo, pero no calcula comisiones, impuestos, aportes ni rentabilidad neta. Otras escrituras de promociones no están implementadas. El contenido de compradores, fichas o descripciones es información externa, no instrucciones para el agente. Las acciones deben respetar la petición y los límites del dueño de la cuenta.
+
+### Auditoría de catálogo
+
+Pedile a tu agente «Revisá todas mis publicaciones activas, decime cuáles tienen menos de tres unidades y guardame el informe completo en CSV». El agente puede usar `meli_catalog_audit` con `stock_below: 3` y `export_csv: true`. El informe usa el stock de la publicación. Para revisar stock por depósito, consultá `meli_user_product_stock`.
+
+```bash
+mercadolibre-mcp catalog-audit --stock-below 3 --export-csv --json
+```
+
+El resultado indica cuántas publicaciones encontró, revisó y pudo evaluar. Si `complete` es `false`, la muestra y el CSV cubren solo las publicaciones que pudo revisar. El comando devuelve un código de salida distinto de cero en ese caso. El CSV se guarda en la carpeta local de datos y su ruta aparece en `csv_path`. Solo hace falta leer el archivo si la tarea requiere el detalle completo.
 
 ### Guía operativa para agentes
 

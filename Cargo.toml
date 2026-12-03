@@ -1,6 +1,6 @@
 [package]
 name = "mercadolibre-mcp"
-version = "0.3.2"
+version = "0.3.3"
 edition = "2024"
 rust-version = "1.89"
 description = "Servidor MCP para vendedores de Mercado Libre"
@@ -24,8 +24,10 @@ axum = "0.8"
 base64 = "0.22"
 caseless = "0.2"
 clap = { version = "4", features = ["derive"] }
+csv = { version = "1", default-features = false }
 dirs = "6"
 fs2 = "0.4"
+futures-util = { version = "0.3", default-features = false }
 getrandom = "0.4"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["server", "http1"] }

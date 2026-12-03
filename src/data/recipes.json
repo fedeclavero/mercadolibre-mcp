@@ -40,6 +40,11 @@
       "Ver la cuenta de Mercado Libre conectada (id, apodo, país).",
       "cuenta usuario vendedor id nickname"
     ],
+    "meli_catalog_audit": [
+      "publicaciones",
+      "Auditar todo el catálogo en una llamada y exportar todas las coincidencias si hace falta.",
+      "auditar stock bajo poco inventario todas publicaciones catalogo exportar informe csv"
+    ],
     "meli_my_items": [
       "publicaciones",
       "Listar MIS publicaciones con título, precio, stock, foto y user_product_id en 1 llamada.",
@@ -305,6 +310,7 @@
       "mejorar títulos, descripciones, SEO": "receta 'titulos-descripciones'",
       "publicar un producto nuevo": "receta 'crear-publicacion'",
       "catálogo": "receta 'catalogo'",
+      "auditar todo el catálogo / buscar stock bajo": "meli_catalog_audit (receta 'auditoria-catalogo')",
       "stock": "receta 'stock'",
       "algo falla (401/403/permisos)": "receta 'diagnostico': meli_status",
       "no sé qué tool usar": "meli_find_tool {\"query\": \"<pedido del usuario>\"}"
@@ -319,6 +325,7 @@
       "titulos-descripciones": "Mejorar títulos, descripciones y ficha técnica",
       "crear-publicacion": "Crear una publicación nueva",
       "catalogo": "Catálogo de Mercado Libre",
+      "auditoria-catalogo": "Auditar todas las publicaciones y exportar coincidencias",
       "stock": "Consultar o cambiar stock",
       "diagnostico": "Algo falla (401, 403, permisos, conexión)"
     },
@@ -680,6 +687,26 @@
         "Formato JPG/PNG, hasta 10 MB, mínimo 500x500, ideal 1200x1200.",
         "Portada: fondo blanco puro, producto ~80% del cuadro, sin logos, textos ni marcas de agua.",
         "Más detalle: meli_guia_seccion con seccion '2'."
+      ]
+    },
+    "auditoria-catalogo": {
+      "title": "Auditar todo el catálogo",
+      "when": "El usuario quiere revisar todas sus publicaciones, detectar stock bajo o exportar coincidencias.",
+      "steps": [
+        {
+          "n": 1,
+          "tool": "meli_catalog_audit",
+          "args": {
+            "stock_below": 3,
+            "sample_limit": 10,
+            "export_csv": true
+          },
+          "note": "Recorre todas las páginas de la API. Para MCP por HTTP, omití export_csv."
+        }
+      ],
+      "rules": [
+        "Informá scanned, reviewed y matched. Si complete es false, comunicá que el resultado es parcial y cuántas publicaciones quedaron sin revisar.",
+        "Para stock por depósito de User Products, usá meli_user_product_stock."
       ]
     },
     "precios-masivos": {

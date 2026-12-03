@@ -313,13 +313,21 @@ pub(crate) fn listing_query(
     Ok(query)
 }
 
-async fn bulk_entries(api: &Api, ids: &[&str]) -> Result<Vec<Value>> {
+pub(crate) async fn bulk_entries(
+    api: &Api,
+    ids: &[&str],
+    attributes: Option<&str>,
+) -> Result<Vec<Value>> {
     let ids = ids
         .iter()
         .map(|id| segment(id))
         .collect::<Result<Vec<_>>>()?
         .join(",");
-    let response = api.get("/items/bulk", json!({"ids": ids})).await?;
+    let mut query = json!({"ids": ids});
+    if let Some(attributes) = attributes {
+        query["attributes"] = json!(attributes);
+    }
+    let response = api.get("/items/bulk", query).await?;
     let Value::Array(entries) = response else {
         bail!(
             "Respuesta inesperada de consulta múltiple. Próximo paso: reintentá con meli_get_item."
@@ -328,8 +336,8 @@ async fn bulk_entries(api: &Api, ids: &[&str]) -> Result<Vec<Value>> {
     Ok(entries)
 }
 
-fn bulk_body(entry: &Value) -> Option<&Value> {
-    (entry["code"] == 200)
+pub(crate) fn bulk_body(entry: &Value) -> Option<&Value> {
+    (entry.get("status_code").unwrap_or(&entry["code"]) == 200)
         .then_some(&entry["body"])
         .filter(|value| value.is_object())
 }
@@ -354,7 +362,7 @@ async fn active_rules_status(api: &Api, arguments: &Value) -> Result<Value> {
         .collect::<Result<Vec<_>>>()?;
     let mut rows = Vec::new();
     for batch in ids.chunks(20) {
-        let entries = bulk_entries(api, batch).await?;
+        let entries = bulk_entries(api, batch, None).await?;
         for entry in &entries {
             let owned = bulk_body(entry).filter(|item| item["seller_id"].as_i64() == Some(seller));
             let Some((item, id)) = owned
@@ -562,7 +570,7 @@ async fn my_items(api: &Api, arguments: &Value) -> Result<Value> {
     let mut items = if ids.is_empty() {
         Vec::new()
     } else {
-        bulk_entries(api, &ids)
+        bulk_entries(api, &ids, None)
             .await?
             .iter()
             .filter_map(bulk_body)
@@ -650,7 +658,7 @@ async fn combo_plan(api: &Api, arguments: &Value) -> Result<Value> {
         discount,
     } = kit_inputs(arguments)?;
     let seller = seller_id(api).await?;
-    let entries = bulk_entries(api, &items).await?;
+    let entries = bulk_entries(api, &items, None).await?;
     let by_id: HashMap<_, _> = entries
         .iter()
         .filter_map(bulk_body)
@@ -887,28 +895,31 @@ mod tests {
             json!({"id": "MLA4", "seller_id": 9, "title": "Taza Straße", "status": "active",
                 "condition": "new", "user_product_id": "UP4", "price": 60, "currency_id": "ARS"}),
         ];
-        let server =
-            Router::new()
-                .route("/users/me", get(|| async { Json(json!({"id": 123})) }))
-                .route(
-                    "/users/123/items/search",
-                    get(|| async {
-                        Json(json!({"results": ["MLA1", "MLA2", "MLA4"], "paging": {"total": 3}}))
-                    }),
-                )
-                .route(
-                    "/items/bulk",
-                    get(move || {
-                        let listings = listings.clone();
-                        async move {
-                            Json(listings.map(|listing| json!({"code": 200, "body": listing})))
-                        }
-                    }),
-                )
-                .route(
-                    "/user-products/{id}/bundles",
-                    get(|Path(_): Path<String>| async { Json(json!({"bundles": []})) }),
-                );
+        let server = Router::new()
+            .route("/users/me", get(|| async { Json(json!({"id": 123})) }))
+            .route(
+                "/users/123/items/search",
+                get(|| async {
+                    Json(json!({"results": ["MLA1", "MLA2", "MLA4"], "paging": {"total": 3}}))
+                }),
+            )
+            .route(
+                "/items/bulk",
+                get(move || {
+                    let listings = listings.clone();
+                    async move {
+                        Json(listings.map(|listing| {
+                            json!({
+                                "id": listing["id"], "status_code": 200, "body": listing,
+                            })
+                        }))
+                    }
+                }),
+            )
+            .route(
+                "/user-products/{id}/bundles",
+                get(|Path(_): Path<String>| async { Json(json!({"bundles": []})) }),
+            );
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
         let api = Api::mock(&format!("http://{}", listener.local_addr()?), "fake");
         let worker = tokio::spawn(async move { axum::serve(listener, server).await });

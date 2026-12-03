@@ -121,7 +121,15 @@ async fn streamable_http_can_discover_and_call_mcp_and_revokes_rotated_tokens() 
             .await?,
     )
     .await?;
-    assert_eq!(list["result"]["tools"].as_array().map(Vec::len), Some(48));
+    assert_eq!(list["result"]["tools"].as_array().map(Vec::len), Some(49));
+    let audit = rpc(request(json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"meli_catalog_audit","arguments":{"export_csv":true}}})).send().await?).await?;
+    assert_eq!(audit["result"]["isError"], true);
+    assert!(
+        audit["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("stdio")
+    );
     let start = rpc(request(json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"meli_start_here","arguments":{}}})).send().await?).await?;
     assert!(
         start["result"]["structuredContent"]["recetas"]
